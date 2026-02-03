@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+    <a href="/">Dashboard</a> |
+    <a href="{% url 'register' %}">Register</a> |
+    <a href="{% url 'login' %}">Login</a> |
+    
+    <!-- Logout button (POST request) -->
+    <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" style="background:none;border:none;color:blue;cursor:pointer;padding:0;">Logout</button>
+    </form>
+</nav>
+
+<hr>
+
+<h2>Your Short URLs</h2>
+
+<form method="post" action="{% url 'create' %}">
+    {% csrf_token %}
+    <input type="url" name="original_url" placeholder="Enter URL" required>
+    <button type="submit">Shorten</button>
+</form>
+
+<hr>
+
+<ul>
+    {% for url in urls %}
+        <li>
+            {{ url.original_url }} →
+            <a href="/{{ url.short_code }}/" target="_blank">
+                {{ request.get_host }}/{{ url.short_code }}
+            </a>
+            | Clicks: {{ url.click_count }}
+            | <a href="{% url 'delete' url.id %}">Delete</a>
+        </li>
+    {% empty %}
+        <li>No URLs created yet</li>
+    {% endfor %}
+</ul>
+
+</body>
+</html>
